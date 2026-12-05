@@ -174,7 +174,9 @@ function draw(){drawBg();if(menu){drawMenu();return;}const d=S.d;drawTrack();
  else if(S.state==='lost'&&S.endT>.5)banner(Math.min(1,(S.endT-.5)/.5),'#f87171','MARBLE LOST',S.msg,'Press Space or R to retry');
  else if(S.state==='pause')banner(1,'#f5b942','PAUSED',S.autoPaused?'Game paused because this tab became inactive':'Press P or tap to resume',S.autoPaused?'Press P or tap to continue':'');}
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();
- document.getElementById('go').textContent=menu?'Play':S.state==='won'?'Next':S.state==='lost'?'Retry':'Release Marble';requestAnimationFrame(loop);}
+ document.getElementById('go').textContent=menu?'Play':S.state==='won'?'Next':S.state==='lost'?'Retry':'Release Marble';
+ document.getElementById('ps').textContent=(!menu&&S.state==='pause')?'Resume':'Pause';
+ requestAnimationFrame(loop);}
 // ---- input
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};};
 function selectDial(index){
