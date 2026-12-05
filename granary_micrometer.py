@@ -50,6 +50,7 @@ const LV=[
   b:[{x:110,w:70,t:6.3},{x:255,w:70,t:2.9},{x:400,w:70,t:7.8},{x:545,w:70,t:4.1},{x:690,w:70,t:5.9}],bar:[{x:215,c:2},{x:360,c:0},{x:505,c:1},{x:650,c:2}],
   hop:[{x:145,cy:90,a:34,s:2.856,p:5.17},{x:435,cy:166,a:45,s:2.856,p:2.5},{x:725,cy:242,a:37,s:1.904,p:4.51}]}];
 let L=0,S,keys={},drag=null,last=performance.now(),clock=0,tm=0,menu=true,P=[],AC=null,muted=false,warnT=0;
+try{muted=localStorage.getItem('granaryMuted')==='true';}catch(e){}
 let save={unlocked:1,best:[]};try{save=Object.assign(save,JSON.parse(localStorage.getItem('granaryV3')||'{}'));}catch(e){}
 const store=()=>{try{localStorage.setItem('granaryV3',JSON.stringify(save));}catch(e){}};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),phase=()=>Math.floor(clock/PH)%3;
@@ -174,9 +175,7 @@ function draw(){drawBg();if(menu){drawMenu();return;}const d=S.d;drawTrack();
  else if(S.state==='lost'&&S.endT>.5)banner(Math.min(1,(S.endT-.5)/.5),'#f87171','MARBLE LOST',S.msg,'Press Space or R to retry');
  else if(S.state==='pause')banner(1,'#f5b942','PAUSED',S.autoPaused?'Game paused because this tab became inactive':'Press P or tap to resume',S.autoPaused?'Press P or tap to continue':'');}
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();
- document.getElementById('go').textContent=menu?'Play':S.state==='won'?'Next':S.state==='lost'?'Retry':'Release Marble';
- document.getElementById('ps').textContent=(!menu&&S.state==='pause')?'Resume':'Pause';
- requestAnimationFrame(loop);}
+ document.getElementById('go').textContent=menu?'Play':S.state==='won'?'Next':S.state==='lost'?'Retry':'Release Marble';requestAnimationFrame(loop);}
 // ---- input
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};};
 function selectDial(index){
@@ -220,7 +219,7 @@ addEventListener('keydown',e=>{const k=K(e);keys[k]=true;aud();
  }
  if(k.startsWith('Arrow'))e.preventDefault();});
 addEventListener('keyup',e=>delete keys[K(e)]);
-function mute(){muted=!muted;document.getElementById('mu').textContent='Sound: '+(muted?'Off':'On');}
+function mute(){muted=!muted;try{localStorage.setItem('granaryMuted',String(muted));}catch(e){}document.getElementById('mu').textContent='Sound: '+(muted?'Off':'On');}
 const hold=(id,dir)=>{const b=document.getElementById(id);let iv;const st=e=>{e.preventDefault();aud();if(!menu){turn(dir*.1);iv=setInterval(()=>turn(dir*.06),50);}},en=()=>clearInterval(iv);
  b.addEventListener('pointerdown',st);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,en));};
 hold('bl',-1);hold('br',1);
@@ -230,6 +229,7 @@ document.getElementById('nx').onclick=()=>{
  }
 };
 document.getElementById('go').onclick=act;document.getElementById('ps').onclick=pause;document.getElementById('mu').onclick=mute;
+document.getElementById('mu').textContent='Sound: '+(muted?'Off':'On');
 document.getElementById('rs').onclick=()=>{if(!menu)load(L);};document.getElementById('mn').onclick=()=>{menu=true;};
 load(0);requestAnimationFrame(loop);
 </script></body></html>"""
