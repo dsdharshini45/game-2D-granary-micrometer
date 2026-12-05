@@ -49,7 +49,7 @@ const LV=[
  {name:'Grand Finale',tol:.1,exit:915,ys:[90,128,166,204,242,280],
   b:[{x:110,w:70,t:6.3},{x:255,w:70,t:2.9},{x:400,w:70,t:7.8},{x:545,w:70,t:4.1},{x:690,w:70,t:5.9}],bar:[{x:215,c:2},{x:360,c:0},{x:505,c:1},{x:650,c:2}],
   hop:[{x:145,cy:90,a:34,s:2.856,p:5.17},{x:435,cy:166,a:45,s:2.856,p:2.5},{x:725,cy:242,a:37,s:1.904,p:4.51}]}];
-let L=0,S,keys={},drag=null,last=performance.now(),clock=0,tm=0,menu=true,P=[],marbleTrail=[],AC=null,muted=false,warnT=0,shakeT=0;
+let L=0,S,keys={},drag=null,last=performance.now(),clock=0,tm=0,menu=true,P=[],marbleTrail=[],AC=null,muted=false,warnT=0,shakeT=0,calibrationFlash=0;
 try{muted=localStorage.getItem('granaryMuted')==='true';}catch(e){}
 let save={unlocked:1,best:[]};try{save=Object.assign(save,JSON.parse(localStorage.getItem('granaryV3')||'{}'));}catch(e){}
 let dialSelections={};try{dialSelections=JSON.parse(localStorage.getItem('granaryDialSelections')||'{}')||{};}catch(e){}
@@ -77,12 +77,12 @@ function release(){if(menu)return;if(S.state==='ready'){S.state='roll';SFX.go();
 function pause(){if(menu)return;if(S.state==='roll'||S.state==='ready'){S.prev=S.state;S.state='pause';S.autoPaused=false;}else if(S.state==='pause'){S.state=S.prev;S.autoPaused=false;}}
 function lose(t,crush){S.state='lost';S.msg=t;S.endT=0;SFX.lose();if(crush){shakeT=.32;S.m.hide=true;spark(S.m.x,S.m.y,'248,113,113',22);}else{S.m.fall=true;SFX.fall();}}
 function update(dt){
- tm+=dt;shakeT=Math.max(0,shakeT-dt);P.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g||0)*dt;p.l-=dt;});P=P.filter(p=>p.l>0);
+ tm+=dt;shakeT=Math.max(0,shakeT-dt);calibrationFlash=Math.max(0,calibrationFlash-dt);P.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g||0)*dt;p.l-=dt;});P=P.filter(p=>p.l>0);
  marbleTrail.forEach(t=>t.life-=dt);marbleTrail=marbleTrail.filter(t=>t.life>0);
  if(menu||S.state==='pause')return;clock+=dt;
  const d=S.d,m=S.m;
  if(S.state==='ready'||S.state==='roll'){const f=(keys.Shift?.3:1.6)*dt;if(keys.ArrowLeft||keys.a)turn(-f);if(keys.ArrowRight||keys.d)turn(f);
-  d.b.forEach((b,i)=>{const o=ok(i);if(o&&!S.okp[i]){SFX.chime();spark(b.x+b.w/2,d.ys[i]+R+4,'110,231,183',14);}S.okp[i]=o;});}
+  d.b.forEach((b,i)=>{const o=ok(i);if(o&&!S.okp[i]){SFX.chime();calibrationFlash=.22;spark(b.x+b.w/2,d.ys[i]+R+4,'110,231,183',14);}S.okp[i]=o;});}
  if(S.state==='lost'||S.state==='won')S.endT+=dt;
  if(m.fall){m.vy+=900*dt;m.y+=m.vy*dt;return;}
  if(S.state==='won'||S.state==='lost')return;
@@ -103,6 +103,7 @@ function update(dt){
 // ---- drawing
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 const glow=(c,b)=>{ctx.shadowColor=c;ctx.shadowBlur=b;},noGlow=()=>{ctx.shadowBlur=0;};
+
 function drawBg(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0e2a');g.addColorStop(.55,'#1b1442');g.addColorStop(1,'#0c1226');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  stars.forEach(s=>{ctx.globalAlpha=.35+.35*Math.sin(tm+s.p);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();});
  const pg=ctx.createRadialGradient(835,75,5,850,90,60);pg.addColorStop(0,'#fcd34d');pg.addColorStop(1,'#92400e');ctx.globalAlpha=.5;ctx.fillStyle=pg;ctx.beginPath();ctx.arc(850,86,46,0,7);ctx.fill();
@@ -176,9 +177,11 @@ function draw(){ctx.save();if(shakeT>0){const strength=shakeT*18;ctx.translate((
  d.hop.forEach(h=>{const hy=h.cy+Math.sin(clock*h.s+h.p)*h.a;hopper(h.x,hy,S.state==='roll'&&Math.hypot(S.m.x-h.x,S.m.y-hy)<75);});
  drawMarbleTrail();marble(S.m);P.forEach(p=>{ctx.fillStyle='rgba('+p.c+','+(p.l/p.m)+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r||2.5,0,7);ctx.fill();});
  panels();hud();
+ if(calibrationFlash>0){ctx.save();ctx.globalAlpha=(calibrationFlash/.22)*.12;ctx.fillStyle='#34d399';ctx.fillRect(0,0,W,H);ctx.restore();}
  if(S.state==='won')banner(Math.min(1,S.endT/.6),'#34d399','LEVEL CLEARED','Time '+S.t.toFixed(1)+'s'+(S.newBest?'  -  NEW BEST!':''),L+1<LV.length?'Press Space for the next level':'All levels done - press Space for the menu');
  else if(S.state==='lost'&&S.endT>.5)banner(Math.min(1,(S.endT-.5)/.5),'#f87171','MARBLE LOST',S.msg,'Press Space or R to retry');
  else if(S.state==='pause')banner(1,'#f5b942','PAUSED',S.autoPaused?'Game paused because this tab became inactive':'Press P or tap to resume',S.autoPaused?'Press P or tap to continue':'');ctx.restore();}
+
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();
  document.getElementById('go').textContent=menu?'Play':S.state==='won'?'Next':S.state==='lost'?'Retry':'Release Marble';requestAnimationFrame(loop);}
 // ---- input
