@@ -1,6 +1,6 @@
 
 #!/usr/bin/env python3
-"""G0686: Granary Micrometer v3 - run `python granary_micrometer_v3.py` (Python 3.8+, no installs)."""
+"""G0686: Granary Micrometer v3 - Python 3.8+, no installs."""
 import http.server, socketserver, threading, webbrowser
 
 HTML = r"""<!DOCTYPE html>
@@ -144,6 +144,9 @@ function panels(){const d=S.d,n=d.b.length,pw=(W-40-(n-1)*10)/n;
   ctx.save();ctx.translate(cx,cy);ctx.rotate(-S.v[i]*Math.PI/5);for(let t=0;t<50;t++){ctx.rotate(Math.PI/25);const big=(t+1)%5===0;ctx.fillStyle=big?'#fde68a':'#7b88aa';ctx.fillRect(-1,-r+2,big?2:1,big?9:5);}ctx.restore();
   ctx.fillStyle='#ef4444';ctx.beginPath();ctx.moveTo(cx,cy-r-8);ctx.lineTo(cx-6,cy-r-18);ctx.lineTo(cx+6,cy-r-18);ctx.closePath();ctx.fill();
   ctx.textAlign='center';ctx.fillStyle=good?'#6ee7b7':'#f1f5f9';ctx.font='700 '+Math.round(r*.42)+'px ui-monospace,monospace';ctx.fillText(S.v[i].toFixed(2),cx,cy+r*.15);
+  const gx=x+12,gy=y+143,gw=pw-24,gh=5,targetX=gx+gw*b.t/10,currentX=gx+gw*S.v[i]/10,tolW=gw*d.tol/10;
+  ctx.fillStyle='#26304f';rr(gx,gy,gw,gh,3);ctx.fill();ctx.fillStyle='#34d39966';rr(Math.max(gx,targetX-tolW),gy,Math.max(2,Math.min(gx+gw,targetX+tolW)-Math.max(gx,targetX-tolW)),gh,3);ctx.fill();
+  ctx.fillStyle='#e2e8f0';ctx.fillRect(targetX-1,gy-3,2,gh+6);ctx.fillStyle=good?'#34d399':'#f87171';ctx.beginPath();ctx.arc(currentX,gy+gh/2,4,0,7);ctx.fill();
   ctx.font='600 11px system-ui';ctx.fillStyle=good?'#34d399':'#f87171';ctx.fillText(good?'CALIBRATED':'OFF BY '+Math.abs(S.v[i]-b.t).toFixed(2),cx,y+162);});}
 function hud(){const d=S.d,calibrated=d.b.filter((b,i)=>ok(i)).length,progress=calibrated/d.b.length;ctx.fillStyle='#0a1024cc';rr(10,8,W-20,76,10);ctx.fill();ctx.textAlign='left';ctx.fillStyle='#f1f5f9';ctx.font='700 15px system-ui';
  ctx.fillText('LEVEL '+(L+1)+'/'+LV.length+'  -  '+d.name,24,32);
