@@ -23,7 +23,6 @@ HTML = """
 
         h1 {
             color: #f5b942;
-            margin-bottom: 10px;
         }
 
         p {
@@ -36,7 +35,6 @@ HTML = """
             height: auto;
             border: 2px solid #26304f;
             border-radius: 12px;
-            background: #111936;
             display: block;
             margin: 20px auto;
         }
@@ -47,14 +45,10 @@ HTML = """
 
     <h1>G0686 - Granary Micrometer</h1>
 
-    <p>
-        Dial the micrometers, calibrate the bridges
-        and guide the marble safely.
-    </p>
+    <p>Dial the micrometers, calibrate the bridges
+       and guide the marble safely.</p>
 
-    <canvas id="gameCanvas"
-            width="1920"
-            height="1080">
+    <canvas id="gameCanvas" width="1920" height="1080">
     </canvas>
 
     <script>
@@ -63,10 +57,124 @@ HTML = """
 
         ctx.scale(2, 2);
 
+        const W = 960;
+        const H = 540;
+
+        // Generate stars
+        const stars = [];
+
+        for (let i = 0; i < 110; i++) {
+            stars.push({
+                x: Math.random() * W,
+                y: Math.random() * 350,
+                size: Math.random() * 1.5 + 0.3,
+                speed: Math.random() * 0.8 + 0.2,
+                alpha: Math.random()
+            });
+        }
+
+        let time = 0;
+
+        function drawBackground() {
+
+            const gradient = ctx.createLinearGradient(
+                0, 0, 0, H
+            );
+
+            gradient.addColorStop(0, "#0a0e2a");
+            gradient.addColorStop(0.55, "#1b1442");
+            gradient.addColorStop(1, "#0c1226");
+
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, W, H);
+
+            // Animated stars
+            stars.forEach(star => {
+
+                star.alpha = 0.35 +
+                    0.35 * Math.sin(time * star.speed);
+
+                ctx.globalAlpha = star.alpha;
+                ctx.fillStyle = "#ffffff";
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    star.x,
+                    star.y,
+                    star.size,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fill();
+
+            });
+
+            ctx.globalAlpha = 1;
+
+            // Glowing golden planet
+            const planet = ctx.createRadialGradient(
+                835, 75, 5,
+                850, 90, 60
+            );
+
+            planet.addColorStop(0, "#fcd34d");
+            planet.addColorStop(1, "#92400e");
+
+            ctx.globalAlpha = 0.8;
+            ctx.fillStyle = planet;
+
+            ctx.beginPath();
+            ctx.arc(850, 86, 46, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.globalAlpha = 1;
+        }
+
+        function drawElevators() {
+
+            for (let i = 0; i < 7; i++) {
+
+                let x = 40 + i * 140;
+
+                const gradient = ctx.createLinearGradient(
+                    x, 0, x + 60, 0
+                );
+
+                gradient.addColorStop(0, "#1a2244");
+                gradient.addColorStop(0.5, "#2f3c70");
+                gradient.addColorStop(1, "#1a2244");
+
+                ctx.globalAlpha = 0.8;
+                ctx.fillStyle = gradient;
+
+                ctx.beginPath();
+                ctx.roundRect(
+                    x,
+                    60 + (i % 3) * 14,
+                    60,
+                    300,
+                    8
+                );
+
+                ctx.fill();
+
+                ctx.fillStyle = "#0a1030";
+
+                for (let y = 96; y < 358; y += 46) {
+                    ctx.fillRect(x, y, 60, 3);
+                }
+            }
+
+            ctx.globalAlpha = 1;
+        }
+
         function drawGame() {
 
-            ctx.fillStyle = "#0a0e2a";
-            ctx.fillRect(0, 0, 960, 540);
+            drawBackground();
+
+            drawElevators();
 
             ctx.fillStyle = "#f5b942";
             ctx.font = "bold 32px Arial";
@@ -87,43 +195,27 @@ HTML = """
                 145
             );
 
-            // Draw the grain elevator structures
-
-            for (let i = 0; i < 6; i++) {
-
-                let x = 60 + i * 145;
-
-                ctx.fillStyle = "#26345c";
-
-                ctx.fillRect(
-                    x,
-                    200,
-                    75,
-                    250
-                );
-
-                ctx.fillStyle = "#40517d";
-
-                ctx.fillRect(
-                    x + 10,
-                    220,
-                    55,
-                    8
-                );
-            }
-
             ctx.fillStyle = "#f5b942";
-
             ctx.font = "20px Arial";
 
             ctx.fillText(
-                "Game Development - Stage 1",
+                "Game Development - Stage 2",
                 480,
                 490
             );
         }
 
-        drawGame();
+        function animate() {
+
+            time += 0.02;
+
+            drawGame();
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
     </script>
 
 </body>
@@ -180,7 +272,6 @@ def main():
 
     except KeyboardInterrupt:
         print("Game stopped.")
-
         server.server_close()
 
 
