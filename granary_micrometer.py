@@ -148,13 +148,14 @@ function panels(){const d=S.d,n=d.b.length,pw=(W-40-(n-1)*10)/n;
   ctx.fillStyle='#26304f';rr(gx,gy,gw,gh,3);ctx.fill();ctx.fillStyle='#34d39966';rr(Math.max(gx,targetX-tolW),gy,Math.max(2,Math.min(gx+gw,targetX+tolW)-Math.max(gx,targetX-tolW)),gh,3);ctx.fill();
   ctx.fillStyle='#e2e8f0';ctx.fillRect(targetX-1,gy-3,2,gh+6);ctx.fillStyle=good?'#34d399':'#f87171';ctx.beginPath();ctx.arc(currentX,gy+gh/2,4,0,7);ctx.fill();
   ctx.font='600 11px system-ui';ctx.fillStyle=good?'#34d399':'#f87171';ctx.fillText(good?'CALIBRATED':'OFF BY '+Math.abs(S.v[i]-b.t).toFixed(2),cx,y+162);});}
-function hud(){const d=S.d,calibrated=d.b.filter((b,i)=>ok(i)).length,progress=calibrated/d.b.length;ctx.fillStyle='#0a1024cc';rr(10,8,W-20,76,10);ctx.fill();ctx.textAlign='left';ctx.fillStyle='#f1f5f9';ctx.font='700 15px system-ui';
+function hud(){const d=S.d,calibrated=d.b.filter((b,i)=>ok(i)).length,progress=calibrated/d.b.length;ctx.fillStyle='#0a1024cc';rr(10,8,W-20,96,10);ctx.fill();ctx.textAlign='left';ctx.fillStyle='#f1f5f9';ctx.font='700 15px system-ui';
  ctx.fillText('LEVEL '+(L+1)+'/'+LV.length+'  -  '+d.name,24,32);
  for(let i=0;i<3;i++){const on=phase()===i;if(on)glow(COL[i],14);ctx.globalAlpha=on?1:.25;ctx.fillStyle=COL[i];ctx.beginPath();ctx.arc(W/2-34+i*34,27,9,0,7);ctx.fill();noGlow();}ctx.globalAlpha=1;
  ctx.textAlign='right';ctx.font='600 13px system-ui';ctx.fillStyle='#8c97b5';ctx.fillText('TIME '+S.t.toFixed(1)+'s   BEST '+(save.best[L]?save.best[L].toFixed(1)+'s':'-'),W-24,32);
  ctx.fillStyle='#26304f';rr(24,44,180,8,4);ctx.fill();ctx.fillStyle=progress===1?'#34d399':'#f5b942';rr(24,44,180*progress,8,4);ctx.fill();ctx.textAlign='left';ctx.font='600 11px system-ui';ctx.fillStyle='#cbd5e1';ctx.fillText('BRIDGES '+calibrated+'/'+d.b.length,214,52);
- const selected=S.sel,target=d.b[selected].t,error=Math.abs(S.v[selected]-target),dialGood=ok(selected);ctx.textAlign='left';ctx.font='600 11px system-ui';ctx.fillStyle=dialGood?'#6ee7b7':'#fbbf24';ctx.fillText('SELECTED DIAL '+(selected+1)+'  VALUE '+S.v[selected].toFixed(2)+'  TARGET '+target.toFixed(2)+'  ERROR '+error.toFixed(2),24,70);
- if(S.state==='ready'){ctx.textAlign='center';ctx.fillStyle='#f5b942';ctx.font='600 13px system-ui';ctx.fillText('Calibrate every bridge, then press SPACE to release the marble',W/2,96);}}
+ const selected=S.sel,target=d.b[selected].t,error=Math.abs(S.v[selected]-target),dialGood=ok(selected),low=Math.max(0,target-d.tol),high=Math.min(10,target+d.tol);ctx.textAlign='left';ctx.font='600 11px system-ui';ctx.fillStyle=dialGood?'#6ee7b7':'#fbbf24';ctx.fillText('SELECTED DIAL '+(selected+1)+'  VALUE '+S.v[selected].toFixed(2)+'  TARGET '+target.toFixed(2)+'  ERROR '+error.toFixed(2),24,70);
+ ctx.fillStyle='#cbd5e1';ctx.fillText('ACCEPTABLE RANGE '+low.toFixed(2)+' - '+high.toFixed(2)+'  |  TOLERANCE +/- '+d.tol.toFixed(2),24,86);
+ if(S.state==='ready'){ctx.textAlign='center';ctx.fillStyle='#f5b942';ctx.font='600 13px system-ui';ctx.fillText('Calibrate every bridge, then press SPACE to release the marble',W/2,116);}}
 function banner(a,col,title,l1,l2){ctx.fillStyle='rgba(0,0,0,'+.7*a+')';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;ctx.textAlign='center';ctx.fillStyle=col;ctx.font='800 34px system-ui';ctx.fillText(title,W/2,215);
  ctx.fillStyle='#e8ecf8';ctx.font='16px system-ui';ctx.fillText(l1,W/2,252);ctx.fillStyle='#8c97b5';ctx.font='13px system-ui';ctx.fillText(l2,W/2,284);ctx.globalAlpha=1;}
 const CARDS=LV.map((_,i)=>({x:45+(i%3)*295,y:175+Math.floor(i/3)*150,w:275,h:130}));
