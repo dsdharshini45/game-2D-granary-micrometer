@@ -247,6 +247,14 @@ function hud(){
  ctx.textAlign='left';ctx.font='600 11px system-ui';ctx.fillStyle=dialGood?'#6ee7b7':'#fbbf24';
  ctx.fillText('SELECTED DIAL '+(selected+1)+'  VALUE '+S.v[selected].toFixed(2)+'  TARGET '+target.toFixed(2)+'  ERROR '+error.toFixed(2),24,70);
  ctx.fillStyle='#cbd5e1';ctx.fillText('ACCEPTABLE RANGE '+low.toFixed(2)+' - '+high.toFixed(2)+'  |  TOLERANCE +/- '+d.tol.toFixed(2),24,86);
+ if(S.state==='roll'){
+  const distance=Math.max(0,d.exit-S.m.x);
+  ctx.textAlign='right';ctx.font='700 13px system-ui';ctx.fillStyle='#5eead4';
+  ctx.fillText('DISTANCE TO EXIT: '+distance.toFixed(0)+' units',W-24,70);
+ }else if(S.state==='won'){
+  ctx.textAlign='right';ctx.font='800 14px system-ui';ctx.fillStyle='#34d399';
+  ctx.fillText('EXIT REACHED!',W-24,70);
+ }
  if(S.state==='ready'){ctx.textAlign='center';ctx.fillStyle='#f5b942';ctx.font='600 13px system-ui';ctx.fillText('Calibrate every bridge, then press SPACE to release the marble',W/2,116);}
 }
 
