@@ -1,5 +1,6 @@
+
 #!/usr/bin/env python3
-"""G0686: Granary Micrometer v3 - run `python granary_micrometer_v3.py` (Python 3.8+, no installs)."""
+"""G0686: Granary Micrometer v3 - run with Python 3.8+, no installs."""
 import http.server, socketserver, threading, webbrowser
 
 HTML = r"""<!DOCTYPE html>
@@ -186,6 +187,9 @@ cv.addEventListener('pointerdown',e=>{aud();const p=pos(e);
  if(S.state==='pause'){pause();return;}if(p.y>=PY){pick(p);drag=p.x;cv.setPointerCapture(e.pointerId);}else if(S.state!=='roll')release();});
 cv.addEventListener('pointermove',e=>{if(drag===null)return;const p=pos(e);turn((p.x-drag)/(keys.Shift?160:40));drag=p.x;});
 cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('pointercancel',()=>drag=null);
+cv.addEventListener('lostpointercapture',()=>drag=null);
+addEventListener('blur',()=>{drag=null;keys={};});
 cv.addEventListener('wheel',e=>{if(menu)return;e.preventDefault();turn(e.deltaY<0?.05:-.05);},{passive:false});
 const K=e=>e.key.length>1?e.key:e.key.toLowerCase();
 addEventListener('keydown',e=>{const k=K(e);keys[k]=true;aud();
