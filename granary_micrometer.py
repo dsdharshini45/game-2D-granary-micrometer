@@ -52,6 +52,7 @@ const LV=[
 let L=0,S,keys={},drag=null,last=performance.now(),clock=0,tm=0,menu=true,P=[],AC=null,muted=false,warnT=0;
 try{muted=localStorage.getItem('granaryMuted')==='true';}catch(e){}
 let save={unlocked:1,best:[]};try{save=Object.assign(save,JSON.parse(localStorage.getItem('granaryV3')||'{}'));}catch(e){}
+let dialSelections={};try{dialSelections=JSON.parse(localStorage.getItem('granaryDialSelections')||'{}')||{};}catch(e){}
 const store=()=>{try{localStorage.setItem('granaryV3',JSON.stringify(save));}catch(e){}};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),phase=()=>Math.floor(clock/PH)%3;
 const stars=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*PY,r:Math.random()*1.3+.3,p:Math.random()*6}));
@@ -66,7 +67,9 @@ const SFX={tick:()=>tone(1500,.025,'square',.025),chime:()=>seq([660,880,1320],.
 const ok=i=>Math.abs(S.v[i]-S.d.b[i].t)<=S.d.tol;
 function spark(x,y,c,n,g){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=40+Math.random()*130;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,l:.8,m:.8,c,g:g||260,r:2.2});}}
 function load(i){L=i;const d=LV[i];S={d,v:d.b.map(b=>cl(b.t+(Math.random()<.5?-1:1)*(1.8+Math.random()*2),.5,9.5)),sel:0,
- m:{x:50,y:d.ys[0],vy:0,fall:false,rot:0,hide:false},state:'ready',msg:'',t:0,endT:0,tick:0,dust:0,okp:[],buzzed:false,prev:'ready',autoPaused:false,newBest:false};S.okp=d.b.map((_,k)=>ok(k));}
+ m:{x:50,y:d.ys[0],vy:0,fall:false,rot:0,hide:false},state:'ready',msg:'',t:0,endT:0,tick:0,dust:0,okp:[],buzzed:false,prev:'ready',autoPaused:false,newBest:false};
+ S.sel=cl(Number.isInteger(dialSelections[i])?dialSelections[i]:0,0,d.b.length-1);
+ S.okp=d.b.map((_,k)=>ok(k));}
 function turn(dv){if(S.state!=='ready'&&S.state!=='roll')return;const o=S.v[S.sel];S.v[S.sel]=cl(o+dv,0,10);S.tick+=Math.abs(S.v[S.sel]-o);if(S.tick>=.1){S.tick=0;SFX.tick();}}
 function startLevel(i){load(i);menu=false;}
 function release(){if(menu)return;if(S.state==='ready'){S.state='roll';SFX.go();}
@@ -181,6 +184,8 @@ const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r
 function selectDial(index){
  const n=S.d.b.length;
  S.sel=((index%n)+n)%n;
+ dialSelections[L]=S.sel;
+ try{localStorage.setItem('granaryDialSelections',JSON.stringify(dialSelections));}catch(e){}
 }
 function pick(p){
  const n=S.d.b.length;
