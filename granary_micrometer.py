@@ -1,6 +1,6 @@
 
 #!/usr/bin/env python3
-"""G0686: Granary Micrometer v3 - Python 3.8+, no installs."""
+"""G0686: Granary Micrometer v3 - run `python granary_micrometer_v3.py` (Python 3.8+, no installs)."""
 import http.server, socketserver, threading, webbrowser
 
 HTML = r"""<!DOCTYPE html>
@@ -65,12 +65,12 @@ const SFX={tick:()=>tone(1500,.025,'square',.025),chime:()=>seq([660,880,1320],.
 const ok=i=>Math.abs(S.v[i]-S.d.b[i].t)<=S.d.tol;
 function spark(x,y,c,n,g){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=40+Math.random()*130;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,l:.8,m:.8,c,g:g||260,r:2.2});}}
 function load(i){L=i;const d=LV[i];S={d,v:d.b.map(b=>cl(b.t+(Math.random()<.5?-1:1)*(1.8+Math.random()*2),.5,9.5)),sel:0,
- m:{x:50,y:d.ys[0],vy:0,fall:false,rot:0,hide:false},state:'ready',msg:'',t:0,endT:0,tick:0,dust:0,okp:[],buzzed:false,prev:'ready',newBest:false};S.okp=d.b.map((_,k)=>ok(k));}
+ m:{x:50,y:d.ys[0],vy:0,fall:false,rot:0,hide:false},state:'ready',msg:'',t:0,endT:0,tick:0,dust:0,okp:[],buzzed:false,prev:'ready',autoPaused:false,newBest:false};S.okp=d.b.map((_,k)=>ok(k));}
 function turn(dv){if(S.state!=='ready'&&S.state!=='roll')return;const o=S.v[S.sel];S.v[S.sel]=cl(o+dv,0,10);S.tick+=Math.abs(S.v[S.sel]-o);if(S.tick>=.1){S.tick=0;SFX.tick();}}
 function startLevel(i){load(i);menu=false;}
 function release(){if(menu)return;if(S.state==='ready'){S.state='roll';SFX.go();}
  else if(S.state==='won'&&S.endT>.6){L+1<LV.length?load(L+1):(menu=true);}else if(S.state==='lost'&&S.endT>.5)load(L);}
-function pause(){if(menu)return;if(S.state==='roll'||S.state==='ready'){S.prev=S.state;S.state='pause';}else if(S.state==='pause')S.state=S.prev;}
+function pause(){if(menu)return;if(S.state==='roll'||S.state==='ready'){S.prev=S.state;S.state='pause';S.autoPaused=false;}else if(S.state==='pause'){S.state=S.prev;S.autoPaused=false;}}
 function lose(t,crush){S.state='lost';S.msg=t;S.endT=0;SFX.lose();if(crush){S.m.hide=true;spark(S.m.x,S.m.y,'248,113,113',22);}else{S.m.fall=true;SFX.fall();}}
 function update(dt){
  tm+=dt;P.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g||0)*dt;p.l-=dt;});P=P.filter(p=>p.l>0);
@@ -172,7 +172,7 @@ function draw(){drawBg();if(menu){drawMenu();return;}const d=S.d;drawTrack();
  panels();hud();
  if(S.state==='won')banner(Math.min(1,S.endT/.6),'#34d399','LEVEL CLEARED','Time '+S.t.toFixed(1)+'s'+(S.newBest?'  -  NEW BEST!':''),L+1<LV.length?'Press Space for the next level':'All levels done - press Space for the menu');
  else if(S.state==='lost'&&S.endT>.5)banner(Math.min(1,(S.endT-.5)/.5),'#f87171','MARBLE LOST',S.msg,'Press Space or R to retry');
- else if(S.state==='pause')banner(1,'#f5b942','PAUSED','Press P or tap to resume','');}
+ else if(S.state==='pause')banner(1,'#f5b942','PAUSED',S.autoPaused?'Game paused because this tab became inactive':'Press P or tap to resume',S.autoPaused?'Press P or tap to continue':'');}
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();
  document.getElementById('go').textContent=menu?'Play':S.state==='won'?'Next':S.state==='lost'?'Retry':'Release Marble';requestAnimationFrame(loop);}
 // ---- input
@@ -196,6 +196,11 @@ cv.addEventListener('pointerup',()=>drag=null);
 cv.addEventListener('pointercancel',()=>drag=null);
 cv.addEventListener('lostpointercapture',()=>drag=null);
 addEventListener('blur',()=>{drag=null;keys={};});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&!menu&&(S.state==='ready'||S.state==='roll')){
+  S.prev=S.state;S.state='pause';S.autoPaused=true;drag=null;keys={};
+ }
+});
 cv.addEventListener('wheel',e=>{if(menu)return;e.preventDefault();turn(e.deltaY<0?.05:-.05);},{passive:false});
 const K=e=>e.key.length>1?e.key:e.key.toLowerCase();
 addEventListener('keydown',e=>{const k=K(e);keys[k]=true;aud();
