@@ -1,29 +1,3 @@
- drawMarbleTrail();marble(S.m);
- P.forEach(p=>{ctx.fillStyle='rgba('+p.c+','+(p.l/p.m)+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r||2.5,0,7);ctx.fill();});
- panels();hud();
- if(calibrationFlash>0){ctx.save();ctx.globalAlpha=(calibrationFlash/.22)*.12;ctx.fillStyle='#34d399';ctx.fillRect(0,0,W,H);ctx.restore();}
- if(S.state==='won')banner(Math.min(1,S.endT/.6),'#34d399','LEVEL CLEARED','Time '+S.t.toFixed(1)+'s'+(S.newBest?'  -  NEW BEST!':''),L+1<LV.length?'Press Space for the next level':'All levels done - press Space for the menu');
- else if(S.state==='lost'&&S.endT>.5)banner(Math.min(1,(S.endT-.5)/.5),'#f87171','MARBLE LOST',S.msg,'Press Space or R to retry');
- else if(S.state==='pause')banner(1,'#f5b942','PAUSED',S.autoPaused?'Game paused because this tab became inactive':'Press P or tap to resume',S.autoPaused?'Press P or tap to continue':'');
- ctx.restore();
-}
-
-function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();document.getElementById('go').textContent=menu?'Play':S.state==='won'?'Next':S.state==='lost'?'Retry':'Release Marble';requestAnimationFrame(loop);}
-
-const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};};
-
-function selectDial(index){
- const n=S.d.b.length;
- S.sel=((index%n)+n)%n;
- dialSelections[L]=S.sel;
- dialPulse=.25;
- try{localStorage.setItem('granaryDialSelections',JSON.stringify(dialSelections));}catch(e){}
-}
-
-function pick(p){
- const n=S.d.b.length,pw=(W-40-(n-1)*10)/n,i=Math.floor((p.x-20)/(pw+10));
- if(i>=0&&i<n)selectDial(i);
-}
 
 function act(){aud();if(menu)startLevel(Math.min(save.unlocked,LV.length)-1);else release();}
 
